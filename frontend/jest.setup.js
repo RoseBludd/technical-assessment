@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom";
+require("@testing-library/jest-dom");
 
 // Mock Next.js router
 jest.mock("next/router", () => ({
@@ -9,6 +9,7 @@ jest.mock("next/router", () => ({
       query: "",
       asPath: "",
       push: jest.fn(),
+      prefetch: jest.fn(),
       replace: jest.fn(),
     };
   },
