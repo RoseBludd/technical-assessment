@@ -1,3 +1,4 @@
+import { ModeToggle } from "@/components/ModeToggle";
 import RefreshDataButton from "@/components/RefreshDataButton";
 import SelectTimeRange from "@/components/SelectTimeRange";
 import { refreshData } from "@/lib/actions";
@@ -23,6 +24,7 @@ export default async function Dashboard({
       <div className="flex justify-end gap-2 items-center">
         <RefreshDataButton action={refreshData} />
         <SelectTimeRange defaultValue={parsedTimeRange} />
+        <ModeToggle />
       </div>
       <div className="flex  flex-col lg:flex-row gap-2">
         <div className="flex flex-col w-full">
