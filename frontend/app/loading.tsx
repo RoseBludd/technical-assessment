@@ -1,4 +1,4 @@
-import Loading from "@/components/Loading";
+import Loading from "../src/components/Loading";
 
 export default function RootLoading() {
   return (

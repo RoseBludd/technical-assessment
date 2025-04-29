@@ -1,8 +1,8 @@
-import "./global.css";
+import "@/styles/globals.css";
 
 export const metadata = {
-  title: "Hi Restore Masters",
-  description: "Hire me as Frontend Developer!",
+  title: "Robinson Legaspi - Frontend",
+  description: "Hi Restore Masters! Hire me :)",
 };
 
 export default function RootLayout({
@@ -12,7 +12,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <div className="max-w-7xl mx-auto">{children}</div>
+      </body>
     </html>
   );
 }
