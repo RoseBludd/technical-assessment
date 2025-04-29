@@ -191,3 +191,26 @@ frontend/
 - No backend integration needed
 - Focus on frontend implementation
 - Document any assumptions made
+
+
+---
+
+## Edited by Robinson Legaspi - Document key decisions
+
+#### Tailwind CSS
+
+- [Tailwind CSS](https://tailwindcss.com/) is used for styling.
+- Used it for styling because it is fast, simple, and easy to use and for mobile responsive design.
+
+#### Shadcn UI
+
+- [Shadcn UI](https://ui.shadcn.com/) is used for most components. I used this as a baseline and tweaked it for the project's specific needs.
+
+#### next/cache
+
+- [next/cache](https://nextjs.org/docs/app/api-reference/components/cache) is used for data fetching. It provides efficient, fast, and optimized data fetching without unnecessary re-renders.
+- Used this to cache the fetched data to improve performance.
+
+#### zod
+
+- [zod](https://zod.dev/) is used for data validation. Used this for type safety and to ensure that the data is correct and consistent.
