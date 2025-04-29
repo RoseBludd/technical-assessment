@@ -7,7 +7,13 @@ module.exports = {
   },
   testMatch: ["<rootDir>/**/*.test.tsx", "<rootDir>/**/*.test.ts"],
   transform: {
-    "^.+\\.(js|jsx|ts|tsx)$": "babel-jest"
+    "^.+\\.(js|jsx|ts|tsx)$": ["babel-jest", {
+      presets: [
+        ["@babel/preset-env", { targets: { node: "current" } }],
+        ["@babel/preset-react", { runtime: "automatic" }],
+        ["@babel/preset-typescript", { allowNamespaces: true, allowDeclareFields: true }],
+      ],
+    }]
   },
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
   collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/**/*.d.ts"],

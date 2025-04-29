@@ -1,4 +1,6 @@
+import RefreshDataButton from "@/components/RefreshDataButton";
 import SelectTimeRange from "@/components/SelectTimeRange";
+import { refreshData } from "@/lib/actions";
 import { getMetrics, getStatus } from "@/lib/data";
 import { TimeRange, TimeRangeSchema } from "@/lib/definitions";
 import DataGrid from "../src/components/DataGrid";
@@ -17,12 +19,17 @@ export default async function Dashboard({
   const status = await getStatus();
 
   return (
-    <div className="flex flex-col gap-2 p-4 sm:p-8">
-      <SelectTimeRange defaultValue={parsedTimeRange} />
-      <div className="flex  flex-col lg:flex-row">
+    <div className="flex flex-col gap-4 p-4 sm:p-8">
+      <div className="flex justify-end gap-2 items-center">
+        <RefreshDataButton action={refreshData} />
+        <SelectTimeRange defaultValue={parsedTimeRange} />
+      </div>
+      <div className="flex  flex-col lg:flex-row gap-2">
+        <div className="flex flex-col w-full">
+          <MetricsChart data={data} timeRange={parsedTimeRange} />
+          <DataGrid data={data} />
+        </div>
         <StatusCards status={status} />
-        <MetricsChart data={data} timeRange={parsedTimeRange} />
-        <DataGrid data={data} />
       </div>
     </div>
   );

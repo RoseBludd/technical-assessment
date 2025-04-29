@@ -13,8 +13,8 @@ describe("Loading Component", () => {
     const { container } = render(<Loading />);
     const loadingElement = container.firstChild;
     expect(loadingElement).toHaveClass(
-      "h-4",
-      "w-4",
+      "h-8",
+      "w-8",
       "border-b-2",
       "rounded-full",
       "animate-spin"
@@ -27,8 +27,8 @@ describe("Loading Component", () => {
     const loadingElement = container.firstChild;
     expect(loadingElement).toHaveClass(customClass);
     expect(loadingElement).toHaveClass(
-      "h-4",
-      "w-4",
+      "h-8",
+      "w-8",
       "border-b-2",
       "rounded-full",
       "animate-spin"

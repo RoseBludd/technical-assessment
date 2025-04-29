@@ -20,24 +20,20 @@ export default function SelectTimeRange({
     router.replace(`?timeRange=${value}`, { scroll: false });
   };
   return (
-    <Select onValueChange={handleTimeRangeChange} defaultValue={defaultValue}>
-      <SelectTrigger
-        className="w-full md:w-[160px] rounded-none sm:ml-auto"
-        aria-label="Select a value"
-      >
-        <SelectValue placeholder="Day" />
-      </SelectTrigger>
-      <SelectContent className="rounded-none">
-        <SelectItem value="hour" className="rounded-none">
-          Hour
-        </SelectItem>
-        <SelectItem value="day" className="rounded-none">
-          Day
-        </SelectItem>
-        <SelectItem value="week" className="rounded-none">
-          Week
-        </SelectItem>
-      </SelectContent>
-    </Select>
+    <div>
+      <Select onValueChange={handleTimeRangeChange} defaultValue={defaultValue}>
+        <SelectTrigger
+          className="w-[160px] sm:ml-auto"
+          aria-label="Select a value"
+        >
+          <SelectValue placeholder="Day" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="hour">Hour</SelectItem>
+          <SelectItem value="day">Day</SelectItem>
+          <SelectItem value="week">Week</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
