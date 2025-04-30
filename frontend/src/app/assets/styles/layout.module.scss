@@ -1,0 +1,8 @@
+.mainContainer {
+  min-height: 100vh;
+  background-color: #F9FAFB; // equivalent to bg-gray-50
+  
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827; // equivalent to bg-gray-900
+  }
+} 
