@@ -13,203 +13,243 @@ You'll be building an API for a task management system that:
 - Uses PostgreSQL (provided via Docker)
 - Includes comprehensive tests
 
-## Tasks
+## Prerequisites
 
-### 1. API Implementation (40 points)
-
-Example API structure:
-
-```typescript
-// Example endpoint structure
-import { Router } from "express";
-import { validateTask } from "../middleware/validation";
-
-const router = Router();
-
-router.post("/tasks", validateTask, async (req, res) => {
-  // Implementation
-});
-
-export default router;
-```
-
-Requirements:
-
-- Create RESTful endpoints for:
-  - Task management
-  - User management
-  - Task assignments
-- Implement proper validation
-- Add authentication middleware
-- Handle errors appropriately
-- Document using OpenAPI/Swagger
-
-### 2. Database Integration (30 points)
-
-We provide Docker Compose for PostgreSQL:
-
-```yaml
-# docker-compose.yml provided
-services:
-  db:
-    image: postgres:14
-    environment:
-      POSTGRES_DB: taskdb
-      POSTGRES_USER: developer
-      POSTGRES_PASSWORD: localdev
-    ports:
-      - "5432:5432"
-```
-
-Requirements:
-
-- Implement database schema
-- Add migrations
-- Create data models
-- Implement repositories
-- Add database transactions
-- Handle connection errors
-
-### 3. Testing & Documentation (30 points)
-
-Requirements:
-
-- Unit tests
-- Integration tests
-- API documentation
-- Performance testing
-- Security testing
+- Node.js (v18 or higher)
+- Docker and Docker Compose
+- PostgreSQL client (optional, for direct database access)
+- npm or yarn package manager
 
 ## Getting Started
 
-1. Setup project:
-
+1. Clone the repository and navigate to the backend directory:
 ```bash
-# Start database
-docker-compose up -d
+cd backend
+```
 
-# Install dependencies
+2. Install dependencies:
+```bash
 npm install
+```
 
-# Run migrations
+3. Set up environment variables:
+```bash
+# Copy the example env file
+cp .env.example .env
+
+# For test environment
+cp .env.example .env.test
+```
+
+4. Start the PostgreSQL database:
+```bash
+docker-compose up -d
+```
+
+5. Run database migrations:
+```bash
+# For development database
 npm run migrate
 
-# Start development server
+# For test database
+DATABASE_URL=postgresql://developer:localdev@localhost:5432/taskdb_test npm run migrate
+```
+
+6. Start the development server:
+```bash
 npm run dev
 ```
 
-2. Available Scripts:
+The server will start on http://localhost:3000
+
+## Available Scripts
 
 ```bash
-npm run dev        # Start development server
-npm run test      # Run tests
-npm run migrate   # Run database migrations
-npm run docs      # Generate API documentation
+# Development
+npm run dev              # Start development server with hot reload
+npm run build           # Build the TypeScript code
+npm run start           # Start the production server
+
+# Database
+npm run migrate         # Run database migrations
+npm run migrate:reset   # Reset database and run migrations
+npm run prisma:studio   # Open Prisma Studio for database management
+
+# Testing
+npm run test           # Run all tests
+npm run test:watch     # Run tests in watch mode
+npm run test:coverage  # Run tests with coverage report
+
+# Documentation
+npm run docs           # Generate API documentation
+npm run docs:serve     # Serve API documentation locally
 ```
 
-3. Project Structure:
+## API Documentation
+
+The API is documented using Swagger/OpenAPI. You can access the documentation in two ways:
+
+1. Interactive Swagger UI:
+   - Development: http://localhost:3000/api-docs
+   - Production: https://your-api-url/api-docs
+
+2. OpenAPI JSON:
+   - Development: http://localhost:3000/api-docs.json
+   - Production: https://your-api-url/api-docs.json
+
+## Testing
+
+The project includes comprehensive test coverage:
+
+1. Unit Tests:
+   - Located in `src/controllers/__tests__/`
+   - Test individual controller functions
+   - Mock external dependencies
+
+2. Integration Tests:
+   - Located in `src/test/integration/`
+   - Test API endpoints
+   - Use test database
+
+3. Test Database:
+   - Separate database for tests
+   - Automatically cleaned between tests
+   - Configured via `.env.test`
+
+To run tests:
+```bash
+# Run all tests
+npm test
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run specific test file
+npm test -- src/controllers/__tests__/auth.test.ts
+```
+
+## Project Structure
 
 ```
 backend/
 ├── src/
 │   ├── controllers/    # Route handlers
-│   ├── models/        # Data models
+│   │   └── __tests__/ # Unit tests
 │   ├── middleware/    # Express middleware
-│   ├── services/      # Business logic
-│   └── utils/         # Helper functions
-├── tests/            # Test files
-├── migrations/       # Database migrations
-└── docs/            # Documentation
+│   ├── routes/        # API routes
+│   ├── utils/         # Helper functions
+│   └── test/          # Integration tests
+├── prisma/            # Database schema and migrations
+├── docs/             # API documentation
+└── coverage/         # Test coverage reports
 ```
 
-## Provided Resources
+## API Endpoints
 
-- Docker Compose file
-- Database schema template
-- Test examples
-- API documentation template
-- Postman collection
+### Authentication
+- POST /api/auth/register - Register new user
+- POST /api/auth/login - User login
 
-## Requirements
+### Users
+- GET /api/users - Get all users
+- GET /api/users/:id - Get user by ID
+- PUT /api/users/:id - Update user
+- DELETE /api/users/:id - Delete user
 
-### Technical
+### Tasks
+- GET /api/tasks - Get all tasks
+- POST /api/tasks - Create new task
+- GET /api/tasks/:id - Get task by ID
+- PUT /api/tasks/:id - Update task
+- DELETE /api/tasks/:id - Delete task
+- POST /api/tasks/:id/assign - Assign task to user
 
-- Node.js
-- TypeScript
-- PostgreSQL
-- Express/Fastify
-- Jest
-- OpenAPI/Swagger
+## Error Handling
 
-### Features
+The API uses a consistent error response format:
 
-- CRUD operations
-- Data validation
+```json
+{
+  "status": "fail" | "error",
+  "message": "Error description"
+}
+```
+
+Common HTTP status codes:
+- 200: Success
+- 201: Created
+- 400: Bad Request
+- 401: Unauthorized
+- 403: Forbidden
+- 404: Not Found
+- 500: Internal Server Error
+
+## Database Schema
+
+The project uses Prisma as the ORM. The schema is defined in `prisma/schema.prisma` and includes:
+
+- User model with authentication
+- Task model with relationships
+- Role and status enums
+
+## Security Features
+
+- JWT authentication
+- Password hashing with bcrypt
+- Request validation
 - Error handling
-- Authentication
 - Rate limiting
-- Request logging
+- CORS configuration
 
-### Testing
+## Development Guidelines
 
-- Unit tests
-- Integration tests
-- Load tests
-- Security tests
+1. Code Style:
+   - Follow TypeScript best practices
+   - Use ESLint and Prettier
+   - Write meaningful comments
 
-## Evaluation Criteria
+2. Testing:
+   - Write tests for new features
+   - Maintain test coverage
+   - Test edge cases
 
-### Code Quality (30%)
+3. Documentation:
+   - Update API documentation
+   - Document complex logic
+   - Keep README up to date
 
-- Clean, maintainable code
-- TypeScript usage
-- Error handling
-- Code organization
+4. Git Workflow:
+   - Use meaningful commit messages
+   - Create feature branches
+   - Submit PRs for review
 
-### API Design (30%)
+## Troubleshooting
 
-- RESTful principles
-- Validation
-- Security
-- Documentation
+Common issues and solutions:
 
-### Database (20%)
+1. Database Connection:
+   - Ensure Docker is running
+   - Check database credentials
+   - Verify port availability
 
-- Schema design
-- Query optimization
-- Transaction handling
-- Error handling
+2. Test Failures:
+   - Check test database setup
+   - Verify environment variables
+   - Run migrations on test database
 
-### Testing (20%)
+3. Build Issues:
+   - Clear node_modules and reinstall
+   - Check TypeScript configuration
+   - Verify dependency versions
 
-- Test coverage
-- Test quality
-- Edge cases
-- Performance testing
+## Contributing
 
-## Tips
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests
+5. Submit a pull request
 
-- Start with database schema
-- Use provided Docker setup
-- Focus on error handling
-- Document API thoroughly
-- Consider edge cases
-- Test all endpoints
+## License
 
-## Submission Checklist
-
-- [ ] All endpoints implemented
-- [ ] Tests passing
-- [ ] Documentation complete
-- [ ] Database migrations working
-- [ ] Error handling implemented
-- [ ] API security measures in place
-- [ ] Performance tested
-
-## Notes
-
-- Database runs locally in Docker
-- No cloud services needed
-- Focus on API implementation
-- Document any assumptions
-- Use provided test data
+This project is licensed under the MIT License.
