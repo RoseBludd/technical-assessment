@@ -1,4 +1,5 @@
-# Backend Specialist Assessment
+# Backend Specialist Assessment Output
+by: Enrique Lacambra III (May 7, 2025)
 
 ## Objective
 
