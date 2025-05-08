@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+}
+
+@layer components {
+  .dashboard-card {
+    @apply bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 transition-all duration-300 hover:shadow-lg;
+  }
+  
+  .dashboard-layout {
+    @apply container mx-auto px-4 py-8 grid gap-6;
+  }
+  
+  .status-healthy {
+    @apply text-green-500 bg-green-50 dark:bg-green-900/20;
+  }
+  
+  .status-warning {
+    @apply text-yellow-500 bg-yellow-50 dark:bg-yellow-900/20;
+  }
+  
+  .status-error {
+    @apply text-red-500 bg-red-50 dark:bg-red-900/20;
+  }
+}
