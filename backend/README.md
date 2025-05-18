@@ -118,7 +118,8 @@ backend/
 │   ├── services/      # Business logic
 │   └── utils/         # Helper functions
 ├── tests/            # Test files
-├── migrations/       # Database migrations
+├── migrations/       # Database migrations [Since I'm using prisma the migrations was under prisma dir]
+├── prisma/            # Prisma
 └── docs/            # Documentation
 ```
 
@@ -198,13 +199,13 @@ backend/
 
 ## Submission Checklist
 
-- [ ] All endpoints implemented
-- [ ] Tests passing
-- [ ] Documentation complete
-- [ ] Database migrations working
-- [ ] Error handling implemented
-- [ ] API security measures in place
-- [ ] Performance tested
+- [x] All endpoints implemented
+- [x] Tests passing
+- [x] Documentation complete
+- [x] Database migrations working
+- [x] Error handling implemented
+- [x] API security measures in place
+- [x] Performance tested
 
 ## Notes
 
