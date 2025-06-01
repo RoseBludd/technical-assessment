@@ -25,9 +25,7 @@ import { MetricsChart, DataGrid, StatusCards } from "./components";
 export default function Dashboard() {
   return (
     <div className="dashboard-layout">
-      <Suspense fallback={<Loading />}>
-        {/* Implement your dashboard here */}
-      </Suspense>
+      <Suspense fallback={<Loading />}>{/* Implement your dashboard here */}</Suspense>
     </div>
   );
 }
@@ -191,3 +189,28 @@ frontend/
 - No backend integration needed
 - Focus on frontend implementation
 - Document any assumptions made
+
+### Project Documentation
+
+- **Key Design Decisions**:
+  - **Next.js 14 App Router**: Leveraged for its server-centric routing, React Server Components (RSC) for improved performance, and simplified data fetching patterns. The main dashboard page (`app/dashboard/page.tsx`) is an RSC.
+  - **Component-Based Architecture**:
+    - **Async Data-Fetching Components (Server Components)**: `AsyncMetricsChart`, `AsyncDataGrid`, and `StatusCards` are implemented as Server Components. Each is responsible for fetching its own data using the `fetchWithRetry` utility. This encapsulates data fetching logic close to where it's used.
+    - **Display Components (Client Components)**: `MetricsChart` and `DataGrid` are Client Components that receive data as props from their respective async parent components. They handle the presentation and any client-side interactions or effects (like performance monitoring hooks).
+    - **Utility Components**: `Loading` (used as a Suspense fallback), `ErrorBoundary` (Client Component for error handling), and `ThemeToggle` (Client Component for interactivity).
+    - All components are organized in the `components/` directory for modularity.
+  - **Client Components for Interactivity and Effects**: Components requiring user interaction, browser-specific APIs, or React hooks like `useEffect` and `useState` (e.g., `ThemeToggle`, `ErrorBoundary`, `MetricsChart`, `DataGrid`) are Client Components ("use client").
+  - **Suspense for Loading States**: `DashboardPage` uses `React.Suspense` to wrap each async data-fetching component (`AsyncMetricsChart`, `AsyncDataGrid`, `StatusCards`), providing a `Loading` component as a fallback. This allows parts of the page to render and display data independently as it becomes available.
+  - **Error Handling**:
+    - `ErrorBoundary` component (Client Component) wraps sections of the `DashboardPage` to catch and handle client-side rendering errors gracefully.
+    - `fetchWithRetry` utility is implemented in `lib/data-fetch.ts` for resilient data fetching from the mock API, handling transient network errors by retrying requests.
+  - **Styling**: Tailwind CSS is used for utility-first styling, enabling rapid UI development and consistency.
+  - **TypeScript**: Strict TypeScript is enforced throughout the project for type safety, improved code quality, and better developer experience.
+- **Performance Decisions & Optimizations**:
+  - **Parallel Data Fetching with Suspense**: The `DashboardPage` renders multiple Server Components (`AsyncMetricsChart`, `AsyncDataGrid`, `StatusCards`), each wrapped in its own `Suspense` boundary. This allows these components to fetch their data and render in parallel, improving the perceived load time of the dashboard as different sections can appear as soon as their data is ready.
+  - **Custom Performance Monitoring**:
+    - Client-side rendering performance for `MetricsChart` and `DataGrid` is monitored using `markPerformance` and `measurePerformance` within their `useEffect` hooks. This helps in understanding the time taken for these components to render in the browser.
+  - **Next.js Built-in Optimizations**: Relies on Next.js features like automatic code splitting per page/component and server-side rendering capabilities of RSCs to improve bundle size and load times.
+  - **Retry Logic for API Calls**: The `fetchWithRetry` function enhances resilience by automatically retrying failed API requests, which can improve user experience under unstable network conditions.
+  - **Caching Strategy**: Next.js App Router provides aggressive caching for fetched data in Server Components by default. This reduces redundant API calls on navigation or during re-renders where the underlying data hasn't changed, leading to faster page loads and reduced server load.
+  - **Minimal Client-Side JavaScript**: By leveraging Server Components for data fetching and initial rendering (e.g., `AsyncMetricsChart`, `AsyncDataGrid`, `StatusCards`), the amount of JavaScript shipped to and executed by the client is minimized. Client Components (`MetricsChart`, `DataGrid`) are used
