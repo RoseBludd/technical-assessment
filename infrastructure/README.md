@@ -12,7 +12,7 @@ Create an AWS infrastructure using Terraform to deploy a PostgreSQL database wit
 - Internet Gateway and NAT Gateway
 - Security Groups and Network ACLs
 
-### 2. PostgreSQL Setup
+ 
 
 - RDS PostgreSQL instance in private subnet
 - Multi-AZ deployment for high availability
