@@ -5,8 +5,12 @@ import pool from '../../src/config/database';
 describe('Task API Integration Tests', () => {
   let authToken: string;
   let userId: number;
+  let taskId: number;
 
   beforeAll(async () => {
+    // Clean up test data
+    await pool.query('DELETE FROM users WHERE email LIKE $1', ['test%@example.com']);
+
     // Register and login to get token
     const registerRes = await request(app)
       .post('/api/users/register')
@@ -42,11 +46,14 @@ describe('Task API Integration Tests', () => {
           title: 'Test Task',
           description: 'Test Description',
           priority: 'high',
+          status: 'pending',
         });
 
       expect(response.status).toBe(201);
       expect(response.body.success).toBe(true);
       expect(response.body.data.title).toBe('Test Task');
+      
+      taskId = response.body.data.id;
     });
 
     it('should return 401 without auth token', async () => {
@@ -57,6 +64,19 @@ describe('Task API Integration Tests', () => {
         });
 
       expect(response.status).toBe(401);
+      expect(response.body.success).toBe(false);
+    });
+
+    it('should return 400 with invalid data', async () => {
+      const response = await request(app)
+        .post('/api/tasks')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          title: 'ab', // Too short (min 3 chars)
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
     });
   });
 
@@ -69,6 +89,104 @@ describe('Task API Integration Tests', () => {
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
       expect(Array.isArray(response.body.data)).toBe(true);
+      expect(response.body.data.length).toBeGreaterThan(0);
+    });
+
+    it('should return 401 without auth', async () => {
+      const response = await request(app).get('/api/tasks');
+
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('GET /api/tasks/:id', () => {
+    it('should get a specific task', async () => {
+      const response = await request(app)
+        .get(`/api/tasks/${taskId}`)
+        .set('Authorization', `Bearer ${authToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data.id).toBe(taskId);
+    });
+
+    it('should return 404 for non-existent task', async () => {
+      const response = await request(app)
+        .get('/api/tasks/999999')
+        .set('Authorization', `Bearer ${authToken}`);
+
+      expect(response.status).toBe(404);
+    });
+  });
+
+  describe('PUT /api/tasks/:id', () => {
+    it('should update a task', async () => {
+      const response = await request(app)
+        .put(`/api/tasks/${taskId}`)
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          status: 'completed',
+          title: 'Updated Task',
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data.status).toBe('completed');
+      expect(response.body.data.title).toBe('Updated Task');
+    });
+
+    it('should return 404 for non-existent task', async () => {
+      const response = await request(app)
+        .put('/api/tasks/999999')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          status: 'completed',
+        });
+
+      expect(response.status).toBe(404);
+    });
+  });
+
+  describe('POST /api/tasks/:id/assign', () => {
+    it('should assign task to user', async () => {
+      const response = await request(app)
+        .post(`/api/tasks/${taskId}/assign`)
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          userId: userId,
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+    });
+
+    it('should return 404 for invalid user', async () => {
+      const response = await request(app)
+        .post(`/api/tasks/${taskId}/assign`)
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          userId: 999999,
+        });
+
+      expect(response.status).toBe(404);
+    });
+  });
+
+  describe('DELETE /api/tasks/:id', () => {
+    it('should delete a task', async () => {
+      const response = await request(app)
+        .delete(`/api/tasks/${taskId}`)
+        .set('Authorization', `Bearer ${authToken}`);
+
+      expect(response.status).toBe(204);
+    });
+
+    it('should return 404 for already deleted task', async () => {
+      const response = await request(app)
+        .delete(`/api/tasks/${taskId}`)
+        .set('Authorization', `Bearer ${authToken}`);
+
+      expect(response.status).toBe(404);
     });
   });
 });

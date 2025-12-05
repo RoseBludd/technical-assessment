@@ -1,0 +1,202 @@
+import { TaskService } from '../../src/services/taskService';
+import pool from '../../src/config/database';
+import { AppError } from '../../src/middleware/errorHandler';
+
+jest.mock('../../src/config/database');
+
+describe('TaskService', () => {
+  let taskService: TaskService;
+
+  beforeEach(() => {
+    taskService = new TaskService();
+    jest.clearAllMocks();
+  });
+
+  describe('createTask', () => {
+    it('should create a task successfully', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({
+          rows: [{
+            id: 1,
+            title: 'Test Task',
+            description: 'Test Description',
+            status: 'pending',
+            priority: 'medium',
+            created_by: 1,
+            created_at: new Date(),
+            updated_at: new Date(),
+          }],
+        }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      const result = await taskService.createTask({
+        title: 'Test Task',
+        description: 'Test Description',
+      }, 1);
+
+      expect(result.title).toBe('Test Task');
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+  });
+
+  describe('getAllTasks', () => {
+    it('should return all tasks for a user', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({
+          rows: [
+            { id: 1, title: 'Task 1', created_by: 1 },
+            { id: 2, title: 'Task 2', created_by: 1 },
+          ],
+        }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      const result = await taskService.getAllTasks(1);
+
+      expect(result).toHaveLength(2);
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+  });
+
+  describe('getTaskById', () => {
+    it('should return a task by id', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({
+          rows: [{ id: 1, title: 'Test Task', created_by: 1 }],
+        }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      const result = await taskService.getTaskById(1, 1);
+
+      expect(result.id).toBe(1);
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+
+    it('should throw error if task not found', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({ rows: [] }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await expect(taskService.getTaskById(999, 1)).rejects.toThrow(AppError);
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateTask', () => {
+    it('should update a task successfully', async () => {
+      const mockClient = {
+        query: jest.fn()
+          .mockResolvedValueOnce('BEGIN')
+          .mockResolvedValueOnce({ rows: [{ id: 1 }] }) // Check task exists
+          .mockResolvedValueOnce({ // Update task
+            rows: [{
+              id: 1,
+              title: 'Updated Task',
+              status: 'completed',
+              created_by: 1,
+            }],
+          })
+          .mockResolvedValueOnce('COMMIT'),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      const result = await taskService.updateTask(1, { 
+        title: 'Updated Task',
+        status: 'completed'
+      }, 1);
+
+      expect(result.title).toBe('Updated Task');
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+
+    it('should throw error if task not found', async () => {
+      const mockClient = {
+        query: jest.fn()
+          .mockResolvedValueOnce('BEGIN')
+          .mockResolvedValueOnce({ rows: [] }) // Task not found
+          .mockResolvedValueOnce('ROLLBACK'),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await expect(
+        taskService.updateTask(999, { title: 'Updated' }, 1)
+      ).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('deleteTask', () => {
+    it('should delete a task successfully', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({ rows: [{ id: 1 }] }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await taskService.deleteTask(1, 1);
+
+      expect(mockClient.query).toHaveBeenCalled();
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+
+    it('should throw error if task not found', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({ rows: [] }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await expect(taskService.deleteTask(999, 1)).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('assignTask', () => {
+    it('should assign task successfully', async () => {
+      const mockClient = {
+        query: jest.fn()
+          .mockResolvedValueOnce('BEGIN')
+          .mockResolvedValueOnce({ rows: [{ id: 1 }] }) // Task exists
+          .mockResolvedValueOnce({ rows: [{ id: 2 }] }) // User exists
+          .mockResolvedValueOnce({ rows: [] }) // Assignment created
+          .mockResolvedValueOnce('COMMIT'),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await taskService.assignTask(1, 2, 1);
+
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+
+    it('should throw error if task not found', async () => {
+      const mockClient = {
+        query: jest.fn()
+          .mockResolvedValueOnce('BEGIN')
+          .mockResolvedValueOnce({ rows: [] }) // Task not found
+          .mockResolvedValueOnce('ROLLBACK'),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await expect(taskService.assignTask(999, 2, 1)).rejects.toThrow(AppError);
+    });
+  });
+});
