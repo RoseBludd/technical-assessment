@@ -46,7 +46,7 @@ export class TaskService {
       throw new AppError('Task not found', 404);
     }
 
-    return taskRepository.update(id, data as any);
+    return taskRepository.update(id, data);
   }
 
   async deleteTask(id: string) {

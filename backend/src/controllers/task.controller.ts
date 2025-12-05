@@ -1,14 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
 import { taskService } from '../services/task.service';
 import { AuthRequest } from '../middleware/auth';
+import { TaskStatus, TaskPriority } from '@prisma/client';
 
 export class TaskController {
   async getAllTasks(req: Request, res: Response, next: NextFunction) {
     try {
       const filters = {
-        status: req.query.status as any,
-        priority: req.query.priority as any,
-        createdById: req.query.createdById as string,
+        status: req.query.status as TaskStatus | undefined,
+        priority: req.query.priority as TaskPriority | undefined,
+        createdById: req.query.createdById as string | undefined,
       };
       const tasks = await taskService.getAllTasks(filters);
       res.json({

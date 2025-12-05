@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { userRepository } from '../repositories/user.repository';
 import { AppError } from '../middleware/errorHandler';
 import prisma from '../utils/prisma';
+import { UserRole } from '@prisma/client';
 
 export class UserService {
   async getAllUsers() {
@@ -57,7 +58,7 @@ export class UserService {
           email: data.email,
           name: data.name,
           password: hashedPassword,
-          role: (data.role as any) || 'USER',
+          role: (data.role as UserRole) || 'USER',
         },
       });
 
@@ -98,7 +99,11 @@ export class UserService {
 
       const updatedUser = await tx.user.update({
         where: { id },
-        data: data as any,
+        data: {
+          ...(data.name && { name: data.name }),
+          ...(data.email && { email: data.email }),
+          ...(data.role && { role: data.role as UserRole }),
+        },
       });
 
       return {

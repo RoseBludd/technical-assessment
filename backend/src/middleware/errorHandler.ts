@@ -39,6 +39,28 @@ export const errorHandler = (
     });
   }
 
+  // Handle Prisma connection errors
+  if (err.name === 'PrismaClientInitializationError') {
+    return res.status(503).json({
+      success: false,
+      error: {
+        message: 'Database connection failed. Please try again later.',
+        statusCode: 503,
+      },
+    });
+  }
+
+  // Handle Prisma validation errors
+  if (err.name === 'PrismaClientValidationError') {
+    return res.status(400).json({
+      success: false,
+      error: {
+        message: 'Invalid data provided',
+        statusCode: 400,
+      },
+    });
+  }
+
   // Default error
   console.error('Error:', err);
   res.status(500).json({

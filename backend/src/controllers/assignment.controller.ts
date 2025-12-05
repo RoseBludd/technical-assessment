@@ -1,13 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
 import { assignmentService } from '../services/assignment.service';
+import { AssignmentStatus } from '@prisma/client';
 
 export class AssignmentController {
   async getAllAssignments(req: Request, res: Response, next: NextFunction) {
     try {
       const filters = {
-        taskId: req.query.taskId as string,
-        userId: req.query.userId as string,
-        status: req.query.status as any,
+        taskId: req.query.taskId as string | undefined,
+        userId: req.query.userId as string | undefined,
+        status: req.query.status as AssignmentStatus | undefined,
       };
       const assignments = await assignmentService.getAllAssignments(filters);
       res.json({
