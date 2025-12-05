@@ -41,4 +41,54 @@ export class UserController {
       next(error);
     }
   }
+
+  async getAllUsers(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const users = await userService.getAllUsers();
+      res.json({
+        success: true,
+        data: users,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getUserById(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const userId = parseInt(req.params.id as string, 10);
+      const user = await userService.getUserById(userId);
+      res.json({
+        success: true,
+        data: user,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updateProfile(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const user = await userService.updateProfile(req.userId!, req.body);
+      res.json({
+        success: true,
+        data: user,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async changePassword(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      await userService.changePassword(req.userId!, currentPassword, newPassword);
+      res.json({
+        success: true,
+        message: 'Password changed successfully',
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

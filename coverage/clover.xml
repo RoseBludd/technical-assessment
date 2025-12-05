@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1764918739138" clover="3.2.0">
-  <project timestamp="1764918739138" name="All files">
-    <metrics statements="224" coveredstatements="193" conditionals="63" coveredconditionals="39" methods="25" coveredmethods="22" elements="312" coveredelements="254" complexity="0" loc="224" ncloc="224" packages="5" files="11" classes="11"/>
+<coverage generated="1764920586710" clover="3.2.0">
+  <project timestamp="1764920586710" name="All files">
+    <metrics statements="344" coveredstatements="208" conditionals="95" coveredconditionals="40" methods="39" coveredmethods="23" elements="478" coveredelements="271" complexity="0" loc="344" ncloc="344" packages="5" files="11" classes="11"/>
     <package name="config">
       <metrics statements="9" coveredstatements="7" conditionals="10" coveredconditionals="6" methods="1" coveredmethods="0"/>
       <file name="database.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/config/database.ts">
@@ -21,9 +21,9 @@
       </file>
     </package>
     <package name="controllers">
-      <metrics statements="44" coveredstatements="36" conditionals="0" coveredconditionals="0" methods="9" coveredmethods="8"/>
+      <metrics statements="72" coveredstatements="36" conditionals="0" coveredconditionals="0" methods="15" coveredmethods="8"/>
       <file name="taskController.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/controllers/taskController.ts">
-        <metrics statements="28" coveredstatements="26" conditionals="0" coveredconditionals="0" methods="6" coveredmethods="6"/>
+        <metrics statements="38" coveredstatements="26" conditionals="0" coveredconditionals="0" methods="8" coveredmethods="6"/>
         <line num="2" count="1" type="stmt"/>
         <line num="5" count="1" type="stmt"/>
         <line num="7" count="1" type="stmt"/>
@@ -52,9 +52,19 @@
         <line num="75" count="2" type="stmt"/>
         <line num="80" count="1" type="stmt"/>
         <line num="85" count="1" type="stmt"/>
+        <line num="90" count="0" type="stmt"/>
+        <line num="91" count="0" type="stmt"/>
+        <line num="92" count="0" type="stmt"/>
+        <line num="97" count="0" type="stmt"/>
+        <line num="102" count="0" type="stmt"/>
+        <line num="107" count="0" type="stmt"/>
+        <line num="108" count="0" type="stmt"/>
+        <line num="109" count="0" type="stmt"/>
+        <line num="110" count="0" type="stmt"/>
+        <line num="115" count="0" type="stmt"/>
       </file>
       <file name="userController.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/controllers/userController.ts">
-        <metrics statements="16" coveredstatements="10" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="2"/>
+        <metrics statements="34" coveredstatements="10" conditionals="0" coveredconditionals="0" methods="7" coveredmethods="2"/>
         <line num="2" count="1" type="stmt"/>
         <line num="5" count="1" type="stmt"/>
         <line num="7" count="1" type="stmt"/>
@@ -71,10 +81,28 @@
         <line num="35" count="0" type="stmt"/>
         <line num="36" count="0" type="stmt"/>
         <line num="41" count="0" type="stmt"/>
+        <line num="46" count="0" type="stmt"/>
+        <line num="47" count="0" type="stmt"/>
+        <line num="48" count="0" type="stmt"/>
+        <line num="53" count="0" type="stmt"/>
+        <line num="58" count="0" type="stmt"/>
+        <line num="59" count="0" type="stmt"/>
+        <line num="60" count="0" type="stmt"/>
+        <line num="61" count="0" type="stmt"/>
+        <line num="66" count="0" type="stmt"/>
+        <line num="71" count="0" type="stmt"/>
+        <line num="72" count="0" type="stmt"/>
+        <line num="73" count="0" type="stmt"/>
+        <line num="78" count="0" type="stmt"/>
+        <line num="83" count="0" type="stmt"/>
+        <line num="84" count="0" type="stmt"/>
+        <line num="85" count="0" type="stmt"/>
+        <line num="86" count="0" type="stmt"/>
+        <line num="91" count="0" type="stmt"/>
       </file>
     </package>
     <package name="middleware">
-      <metrics statements="41" coveredstatements="36" conditionals="19" coveredconditionals="10" methods="6" coveredmethods="6"/>
+      <metrics statements="59" coveredstatements="43" conditionals="31" coveredconditionals="11" methods="9" coveredmethods="7"/>
       <file name="auth.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/middleware/auth.ts">
         <metrics statements="11" coveredstatements="10" conditionals="4" coveredconditionals="3" methods="1" coveredmethods="1"/>
         <line num="2" count="1" type="stmt"/>
@@ -104,7 +132,7 @@
         <line num="28" count="0" type="stmt"/>
       </file>
       <file name="validation.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/middleware/validation.ts">
-        <metrics statements="19" coveredstatements="17" conditionals="12" coveredconditionals="5" methods="3" coveredmethods="3"/>
+        <metrics statements="37" coveredstatements="24" conditionals="24" coveredconditionals="6" methods="6" coveredmethods="4"/>
         <line num="2" count="1" type="stmt"/>
         <line num="4" count="1" type="stmt"/>
         <line num="5" count="2" type="stmt"/>
@@ -124,12 +152,30 @@
         <line num="47" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="48" count="0" type="stmt"/>
         <line num="53" count="1" type="stmt"/>
+        <line num="56" count="1" type="stmt"/>
+        <line num="57" count="0" type="stmt"/>
+        <line num="62" count="0" type="stmt"/>
+        <line num="63" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="64" count="0" type="stmt"/>
+        <line num="69" count="0" type="stmt"/>
+        <line num="72" count="1" type="stmt"/>
+        <line num="73" count="0" type="stmt"/>
+        <line num="78" count="0" type="stmt"/>
+        <line num="79" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="80" count="0" type="stmt"/>
+        <line num="85" count="0" type="stmt"/>
+        <line num="88" count="1" type="stmt"/>
+        <line num="89" count="2" type="stmt"/>
+        <line num="93" count="2" type="stmt"/>
+        <line num="94" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="95" count="0" type="stmt"/>
+        <line num="100" count="2" type="stmt"/>
       </file>
     </package>
     <package name="routes">
-      <metrics statements="24" coveredstatements="24" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+      <metrics statements="32" coveredstatements="32" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
       <file name="taskRoutes.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/routes/taskRoutes.ts">
-        <metrics statements="14" coveredstatements="14" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <metrics statements="15" coveredstatements="15" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
         <line num="1" count="1" type="stmt"/>
         <line num="2" count="1" type="stmt"/>
         <line num="3" count="1" type="stmt"/>
@@ -143,26 +189,34 @@
         <line num="14" count="1" type="stmt"/>
         <line num="15" count="1" type="stmt"/>
         <line num="16" count="1" type="stmt"/>
-        <line num="18" count="1" type="stmt"/>
+        <line num="17" count="1" type="stmt"/>
+        <line num="19" count="1" type="stmt"/>
       </file>
       <file name="userRoutes.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/routes/userRoutes.ts">
-        <metrics statements="10" coveredstatements="10" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <metrics statements="17" coveredstatements="17" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
         <line num="1" count="1" type="stmt"/>
         <line num="2" count="1" type="stmt"/>
         <line num="3" count="1" type="stmt"/>
         <line num="4" count="1" type="stmt"/>
-        <line num="6" count="1" type="stmt"/>
+        <line num="5" count="1" type="stmt"/>
         <line num="7" count="1" type="stmt"/>
+        <line num="8" count="1" type="stmt"/>
         <line num="9" count="1" type="stmt"/>
-        <line num="10" count="1" type="stmt"/>
         <line num="11" count="1" type="stmt"/>
+        <line num="12" count="1" type="stmt"/>
         <line num="13" count="1" type="stmt"/>
+        <line num="14" count="1" type="stmt"/>
+        <line num="15" count="1" type="stmt"/>
+        <line num="16" count="1" type="stmt"/>
+        <line num="17" count="1" type="stmt"/>
+        <line num="18" count="1" type="stmt"/>
+        <line num="20" count="1" type="stmt"/>
       </file>
     </package>
     <package name="services">
-      <metrics statements="106" coveredstatements="90" conditionals="34" coveredconditionals="23" methods="9" coveredmethods="8"/>
+      <metrics statements="172" coveredstatements="90" conditionals="54" coveredconditionals="23" methods="14" coveredmethods="8"/>
       <file name="taskService.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/services/taskService.ts">
-        <metrics statements="72" coveredstatements="66" conditionals="24" coveredconditionals="19" methods="6" coveredmethods="6"/>
+        <metrics statements="90" coveredstatements="66" conditionals="28" coveredconditionals="19" methods="8" coveredmethods="6"/>
         <line num="1" count="2" type="stmt"/>
         <line num="3" count="2" type="stmt"/>
         <line num="5" count="2" type="stmt"/>
@@ -235,9 +289,27 @@
         <line num="171" count="2" type="stmt"/>
         <line num="172" count="2" type="stmt"/>
         <line num="174" count="4" type="stmt"/>
+        <line num="179" count="0" type="stmt"/>
+        <line num="180" count="0" type="stmt"/>
+        <line num="181" count="0" type="stmt"/>
+        <line num="184" count="0" type="stmt"/>
+        <line num="189" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="190" count="0" type="stmt"/>
+        <line num="194" count="0" type="stmt"/>
+        <line num="199" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="200" count="0" type="stmt"/>
+        <line num="203" count="0" type="stmt"/>
+        <line num="205" count="0" type="stmt"/>
+        <line num="206" count="0" type="stmt"/>
+        <line num="208" count="0" type="stmt"/>
+        <line num="213" count="0" type="stmt"/>
+        <line num="214" count="0" type="stmt"/>
+        <line num="215" count="0" type="stmt"/>
+        <line num="223" count="0" type="stmt"/>
+        <line num="225" count="0" type="stmt"/>
       </file>
       <file name="userService.ts" path="/Applications/Projects/Test Task/technical-assessment/assessment-repo/backend/src/services/userService.ts">
-        <metrics statements="34" coveredstatements="24" conditionals="10" coveredconditionals="4" methods="3" coveredmethods="2"/>
+        <metrics statements="82" coveredstatements="24" conditionals="26" coveredconditionals="4" methods="6" coveredmethods="2"/>
         <line num="1" count="2" type="stmt"/>
         <line num="2" count="2" type="stmt"/>
         <line num="3" count="2" type="stmt"/>
@@ -272,6 +344,54 @@
         <line num="84" count="0" type="stmt"/>
         <line num="87" count="0" type="stmt"/>
         <line num="89" count="0" type="stmt"/>
+        <line num="94" count="0" type="stmt"/>
+        <line num="95" count="0" type="stmt"/>
+        <line num="96" count="0" type="stmt"/>
+        <line num="100" count="0" type="stmt"/>
+        <line num="102" count="0" type="stmt"/>
+        <line num="107" count="0" type="stmt"/>
+        <line num="108" count="0" type="stmt"/>
+        <line num="109" count="0" type="stmt"/>
+        <line num="112" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="113" count="0" type="stmt"/>
+        <line num="118" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="119" count="0" type="stmt"/>
+        <line num="124" count="0" type="stmt"/>
+        <line num="125" count="0" type="stmt"/>
+        <line num="126" count="0" type="stmt"/>
+        <line num="128" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="129" count="0" type="stmt"/>
+        <line num="130" count="0" type="stmt"/>
+        <line num="132" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="133" count="0" type="stmt"/>
+        <line num="134" count="0" type="stmt"/>
+        <line num="137" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="138" count="0" type="stmt"/>
+        <line num="141" count="0" type="stmt"/>
+        <line num="143" count="0" type="stmt"/>
+        <line num="149" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="150" count="0" type="stmt"/>
+        <line num="153" count="0" type="stmt"/>
+        <line num="154" count="0" type="stmt"/>
+        <line num="156" count="0" type="stmt"/>
+        <line num="157" count="0" type="stmt"/>
+        <line num="159" count="0" type="stmt"/>
+        <line num="164" count="0" type="stmt"/>
+        <line num="165" count="0" type="stmt"/>
+        <line num="166" count="0" type="stmt"/>
+        <line num="169" count="0" type="stmt"/>
+        <line num="174" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="175" count="0" type="stmt"/>
+        <line num="178" count="0" type="stmt"/>
+        <line num="181" count="0" type="stmt"/>
+        <line num="183" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="184" count="0" type="stmt"/>
+        <line num="188" count="0" type="stmt"/>
+        <line num="191" count="0" type="stmt"/>
+        <line num="196" count="0" type="stmt"/>
+        <line num="198" count="0" type="stmt"/>
+        <line num="199" count="0" type="stmt"/>
+        <line num="201" count="0" type="stmt"/>
       </file>
     </package>
   </project>

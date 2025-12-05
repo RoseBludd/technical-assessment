@@ -219,6 +219,216 @@ export const swaggerDocument: any = {
           },
         },
       },
+      put: {
+        tags: ['Users'],
+        summary: 'Update user profile',
+        description: 'Update authenticated user profile information',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  email: {
+                    type: 'string',
+                    format: 'email',
+                    example: 'newemail@example.com',
+                  },
+                  full_name: {
+                    type: 'string',
+                    minLength: 2,
+                    maxLength: 255,
+                    example: 'Jane Doe',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Profile updated successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: { $ref: '#/components/schemas/User' },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Validation error or email already in use',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/Error' },
+              },
+            },
+          },
+          '401': {
+            description: 'Authentication required',
+          },
+        },
+      },
+    },
+    '/api/users/change-password': {
+      put: {
+        tags: ['Users'],
+        summary: 'Change password',
+        description: 'Change authenticated user password',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['currentPassword', 'newPassword'],
+                properties: {
+                  currentPassword: {
+                    type: 'string',
+                    example: 'oldpassword123',
+                  },
+                  newPassword: {
+                    type: 'string',
+                    minLength: 8,
+                    example: 'newpassword123',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Password changed successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string', example: 'Password changed successfully' },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Validation error',
+          },
+          '401': {
+            description: 'Authentication required or current password incorrect',
+          },
+        },
+      },
+    },
+    '/api/users': {
+      get: {
+        tags: ['Users'],
+        summary: 'Get all users',
+        description: 'Retrieve a list of all users',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Users retrieved successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'array',
+                      items: { $ref: '#/components/schemas/User' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'Authentication required',
+          },
+        },
+      },
+    },
+    '/api/users/{id}': {
+      get: {
+        tags: ['Users'],
+        summary: 'Get user by ID',
+        description: 'Retrieve a specific user by their ID',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'User ID',
+            schema: { type: 'integer', example: 1 },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'User retrieved successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: { $ref: '#/components/schemas/User' },
+                  },
+                },
+              },
+            },
+          },
+          '401': { description: 'Authentication required' },
+          '404': { description: 'User not found' },
+        },
+      },
+    },
+    '/api/users/{id}/tasks': {
+      get: {
+        tags: ['Users'],
+        summary: 'Get tasks by user ID',
+        description: 'Retrieve all tasks created by or assigned to a specific user',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'User ID',
+            schema: { type: 'integer', example: 1 },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Tasks retrieved successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    data: {
+                      type: 'array',
+                      items: { $ref: '#/components/schemas/Task' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': { description: 'Authentication required' },
+        },
+      },
     },
     '/api/tasks': {
       post: {
@@ -491,6 +701,59 @@ export const swaggerDocument: any = {
           },
           '401': { description: 'Authentication required' },
           '404': { description: 'Task or user not found' },
+        },
+      },
+    },
+    '/api/tasks/{id}/unassign': {
+      post: {
+        tags: ['Tasks'],
+        summary: 'Unassign task from user',
+        description: 'Remove a user assignment from a task',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'Task ID',
+            schema: { type: 'integer', example: 1 },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['userId'],
+                properties: {
+                  userId: {
+                    type: 'integer',
+                    example: 2,
+                    description: 'ID of user to unassign task from',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Task unassigned successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string', example: 'Task unassigned successfully' },
+                  },
+                },
+              },
+            },
+          },
+          '401': { description: 'Authentication required' },
+          '404': { description: 'Task or assignment not found' },
         },
       },
     },

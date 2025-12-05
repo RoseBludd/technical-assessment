@@ -85,4 +85,34 @@ export class TaskController {
       next(error);
     }
   }
+
+  async unassignTask(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { userId } = req.body;
+      await taskService.unassignTask(
+        parseInt(req.params.id as string, 10),
+        userId,
+        req.userId!
+      );
+      res.json({
+        success: true,
+        message: 'Task unassigned successfully',
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getTasksByUserId(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const userId = parseInt(req.params.id as string, 10);
+      const tasks = await taskService.getTasksByUserId(userId);
+      res.json({
+        success: true,
+        data: tasks,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

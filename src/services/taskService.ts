@@ -160,8 +160,8 @@ export class TaskService {
 
       // Create assignment
       await client.query(
-        `INSERT INTO task_assignments (task_id, user_id) 
-         VALUES ($1, $2) 
+        `INSERT INTO task_assignments (task_id, user_id)
+         VALUES ($1, $2)
          ON CONFLICT (task_id, user_id) DO NOTHING`,
         [taskId, assigneeId]
       );
@@ -170,6 +170,57 @@ export class TaskService {
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async unassignTask(taskId: number, assigneeId: number, userId: number): Promise<void> {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      // Verify task exists and belongs to user
+      const task = await client.query(
+        'SELECT id FROM tasks WHERE id = $1 AND created_by = $2',
+        [taskId, userId]
+      );
+
+      if (task.rows.length === 0) {
+        throw new AppError(404, 'Task not found');
+      }
+
+      // Remove assignment
+      const result = await client.query(
+        'DELETE FROM task_assignments WHERE task_id = $1 AND user_id = $2 RETURNING id',
+        [taskId, assigneeId]
+      );
+
+      if (result.rows.length === 0) {
+        throw new AppError(404, 'Assignment not found');
+      }
+
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async getTasksByUserId(targetUserId: number): Promise<Task[]> {
+    const client = await pool.connect();
+    try {
+      const result = await client.query(
+        `SELECT DISTINCT t.* FROM tasks t
+         LEFT JOIN task_assignments ta ON t.id = ta.task_id
+         WHERE t.created_by = $1 OR ta.user_id = $1
+         ORDER BY t.created_at DESC`,
+        [targetUserId]
+      );
+
+      return result.rows;
     } finally {
       client.release();
     }

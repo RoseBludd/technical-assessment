@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { TaskController } from '../controllers/taskController';
-import { validateTask } from '../middleware/validation';
+import { validateTask, validateAssignTask } from '../middleware/validation';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
@@ -13,6 +13,7 @@ router.get('/', taskController.getTasks);
 router.get('/:id', taskController.getTask);
 router.put('/:id', taskController.updateTask);
 router.delete('/:id', taskController.deleteTask);
-router.post('/:id/assign', taskController.assignTask);
+router.post('/:id/assign', validateAssignTask, taskController.assignTask);
+router.post('/:id/unassign', validateAssignTask, taskController.unassignTask);
 
 export default router;
