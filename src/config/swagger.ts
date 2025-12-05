@@ -240,7 +240,7 @@ export const swaggerDocument: any = {
                     type: 'string',
                     minLength: 2,
                     maxLength: 255,
-                    example: 'Jane Doe',
+                    example: 'John Rey',
                   },
                 },
               },
