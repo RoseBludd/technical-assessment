@@ -9,7 +9,10 @@ describe('Security Tests', () => {
 
   beforeAll(async () => {
     await cleanupDatabase();
-    const user = await createTestUser();
+    // Create user with unique email to avoid conflicts in parallel tests
+    const user = await createTestUser({ 
+      email: `security-test-${Date.now()}-${Math.random().toString(36).substring(2, 9)}@example.com` 
+    });
     userId = user.id;
     authToken = generateToken({
       id: user.id,

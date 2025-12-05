@@ -19,9 +19,12 @@ export async function createTestUser(data?: {
 }) {
   const hashedPassword = await bcrypt.hash(data?.password || 'password123', 10);
   
+  // Use timestamp + random number to ensure uniqueness even in parallel tests
+  const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+  
   return prisma.user.create({
     data: {
-      email: data?.email || `test${Date.now()}@example.com`,
+      email: data?.email || `test${uniqueId}@example.com`,
       name: data?.name || 'Test User',
       password: hashedPassword,
       role: data?.role || 'USER',

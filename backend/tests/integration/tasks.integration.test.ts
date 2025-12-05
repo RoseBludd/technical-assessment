@@ -30,13 +30,19 @@ describe('Tasks API Integration Tests', () => {
     });
 
     it('should return all tasks with authentication', async () => {
-      // Create test tasks
-      await createTestTask({ createdById: userId });
-      await createTestTask({ createdById: userId });
+      // Create fresh user and tasks for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      await createTestTask({ createdById: testUser.id });
+      await createTestTask({ createdById: testUser.id });
 
       const response = await request(app)
         .get('/api/tasks')
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .expect(200);
 
       expect(response.body.success).toBe(true);
@@ -44,11 +50,18 @@ describe('Tasks API Integration Tests', () => {
     });
 
     it('should filter tasks by status', async () => {
-      await createTestTask({ createdById: userId, status: 'PENDING' });
+      // Create fresh user and task for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      await createTestTask({ createdById: testUser.id, status: 'PENDING' });
 
       const response = await request(app)
         .get('/api/tasks?status=PENDING')
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .expect(200);
 
       expect(response.body.success).toBe(true);
@@ -57,6 +70,14 @@ describe('Tasks API Integration Tests', () => {
 
   describe('POST /api/tasks', () => {
     it('should create a new task', async () => {
+      // Create fresh user for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      
       const taskData = {
         title: 'New Integration Test Task',
         description: 'Test Description',
@@ -66,7 +87,7 @@ describe('Tasks API Integration Tests', () => {
 
       const response = await request(app)
         .post('/api/tasks')
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .send(taskData)
         .expect(201);
 
@@ -75,6 +96,14 @@ describe('Tasks API Integration Tests', () => {
     });
 
     it('should return 400 if validation fails', async () => {
+      // Create fresh user for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      
       const invalidData = {
         title: '',
         description: 'Test',
@@ -82,7 +111,7 @@ describe('Tasks API Integration Tests', () => {
 
       const response = await request(app)
         .post('/api/tasks')
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .send(invalidData)
         .expect(400);
 
@@ -92,11 +121,18 @@ describe('Tasks API Integration Tests', () => {
 
   describe('GET /api/tasks/:id', () => {
     it('should return task by id', async () => {
-      const task = await createTestTask({ createdById: userId });
+      // Create fresh user and task for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      const task = await createTestTask({ createdById: testUser.id });
 
       const response = await request(app)
         .get(`/api/tasks/${task.id}`)
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .expect(200);
 
       expect(response.body.success).toBe(true);
@@ -104,16 +140,31 @@ describe('Tasks API Integration Tests', () => {
     });
 
     it('should return 404 if task not found', async () => {
+      // Create fresh user for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      
       await request(app)
         .get('/api/tasks/00000000-0000-0000-0000-000000000000')
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .expect(404);
     });
   });
 
   describe('PUT /api/tasks/:id', () => {
     it('should update task successfully', async () => {
-      const task = await createTestTask({ createdById: userId });
+      // Create fresh user and task for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      const task = await createTestTask({ createdById: testUser.id });
 
       const updateData = {
         title: 'Updated Task Title',
@@ -122,7 +173,7 @@ describe('Tasks API Integration Tests', () => {
 
       const response = await request(app)
         .put(`/api/tasks/${task.id}`)
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .send(updateData)
         .expect(200);
 
@@ -133,11 +184,18 @@ describe('Tasks API Integration Tests', () => {
 
   describe('DELETE /api/tasks/:id', () => {
     it('should delete task successfully', async () => {
-      const task = await createTestTask({ createdById: userId });
+      // Create fresh user and task for this test
+      const testUser = await createTestUser();
+      const testAuthToken = generateToken({
+        id: testUser.id,
+        email: testUser.email,
+        role: testUser.role,
+      });
+      const task = await createTestTask({ createdById: testUser.id });
 
       const response = await request(app)
         .delete(`/api/tasks/${task.id}`)
-        .set('Authorization', `Bearer ${authToken}`)
+        .set('Authorization', `Bearer ${testAuthToken}`)
         .expect(200);
 
       expect(response.body.success).toBe(true);

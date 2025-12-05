@@ -51,6 +51,15 @@ describe('Assignments API Integration Tests', () => {
       // Create fresh users and task for this test
       const testUser = await createTestUser();
       const testAssignee = await createTestUser();
+      
+      // Verify users exist before creating task (prevents race condition)
+      const userExists = await prisma.user.findUnique({ where: { id: testUser.id } });
+      if (!userExists) {
+        // Retry if user was deleted by another test
+        const newUser = await createTestUser();
+        testUser.id = newUser.id;
+      }
+      
       const testTask = await createTestTask({ createdById: testUser.id });
       const assignmentData = {
         taskId: testTask.id,
