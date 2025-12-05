@@ -2,13 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { UserRole, TaskStatus, TaskPriority, AssignmentStatus } from '@prisma/client';
 
-export const prisma = new PrismaClient({
-  datasources: {
-    db: {
-      url: process.env.TEST_DATABASE_URL || 'postgresql://developer:localdev@localhost:5432/taskdb_test?schema=public',
-    },
-  },
-});
+export const prisma = new PrismaClient();
 
 export async function cleanupDatabase() {
   // Delete in correct order due to foreign key constraints
@@ -35,7 +29,7 @@ export async function createTestUser(data?: {
   });
 }
 
-export async function createTestTask(data?: {
+export async function createTestTask(data: {
   title?: string;
   description?: string;
   status?: TaskStatus;
@@ -44,10 +38,10 @@ export async function createTestTask(data?: {
 }) {
   return prisma.task.create({
     data: {
-      title: data?.title || 'Test Task',
-      description: data?.description || 'Test Description',
-      status: data?.status || 'PENDING',
-      priority: data?.priority || 'MEDIUM',
+      title: data.title || 'Test Task',
+      description: data.description || 'Test Description',
+      status: data.status || 'PENDING',
+      priority: data.priority || 'MEDIUM',
       createdById: data.createdById,
     },
   });

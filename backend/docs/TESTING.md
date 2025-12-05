@@ -66,26 +66,7 @@ npm run test:security      # Security tests
 - **ts-jest** - TypeScript support
 - **supertest** - API endpoint testing
 - **Artillery** - Load testing
-- Tests use a separate test database (configured via `TEST_DATABASE_URL`)
-
-## Test Database Setup
-
-Integration tests require a test database:
-
-1. Create a test database:
-   ```sql
-   CREATE DATABASE taskdb_test;
-   ```
-
-2. Set environment variable:
-   ```env
-   TEST_DATABASE_URL="postgresql://developer:localdev@localhost:5432/taskdb_test?schema=public"
-   ```
-
-3. Run migrations on test database:
-   ```bash
-   DATABASE_URL=$TEST_DATABASE_URL npm run migrate
-   ```
+- Tests use the main database and clean up after themselves
 
 ## Unit Tests
 
@@ -142,12 +123,23 @@ npm run dev
 npm run test:performance
 ```
 
+**Note**: Rate limiting is automatically disabled during performance tests. The load test configuration includes a special header (`x-performance-test: true`) that bypasses rate limiting to allow accurate performance measurements.
+
 #### Load Test Phases
 
 1. **Warm-up Phase** (30s, 2 req/s) - Gradually warms up the server
 2. **Ramp-up Phase** (60s, 5-20 req/s) - Gradually increases load
 3. **Sustained Load** (120s, 20 req/s) - Maintains steady load
 4. **Spike Test** (30s, 50 req/s) - Tests handling of sudden traffic spikes
+
+#### Rate Limiting During Tests
+
+The rate limiter is configured to skip during:
+- Performance tests (when `x-performance-test: true` header is present)
+- Test environment (`NODE_ENV=test`)
+- When `DISABLE_RATE_LIMIT=true` environment variable is set
+
+This ensures performance tests can accurately measure API performance without being blocked by rate limits.
 
 #### Test Scenarios
 
@@ -236,9 +228,9 @@ Current test coverage includes:
 ## Troubleshooting
 
 ### Tests Failing Due to Database
-- Ensure test database exists
-- Check `TEST_DATABASE_URL` is set correctly
-- Run migrations on test database
+- Ensure main database is running (`docker-compose up -d`)
+- Check `DATABASE_URL` in `.env` file
+- Run migrations: `npm run migrate`
 
 ### Port Conflicts
 - Integration tests use the actual app

@@ -11,6 +11,7 @@ describe('Assignments API Integration Tests', () => {
 
   beforeAll(async () => {
     await cleanupDatabase();
+    // Create a user for authentication token (this will be used across tests)
     const user = await createTestUser();
     userId = user.id;
     authToken = generateToken({
@@ -18,12 +19,6 @@ describe('Assignments API Integration Tests', () => {
       email: user.email,
       role: user.role,
     });
-
-    const assignee = await createTestUser({ email: `assignee${Date.now()}@example.com` });
-    assigneeId = assignee.id;
-
-    const task = await createTestTask({ createdById: userId });
-    taskId = task.id;
   });
 
   afterAll(async () => {
@@ -32,9 +27,13 @@ describe('Assignments API Integration Tests', () => {
 
   describe('POST /api/assignments', () => {
     it('should create a new assignment', async () => {
+      // Create fresh users and task for this test
+      const testUser = await createTestUser();
+      const testAssignee = await createTestUser();
+      const testTask = await createTestTask({ createdById: testUser.id });
       const assignmentData = {
-        taskId,
-        userId: assigneeId,
+        taskId: testTask.id,
+        userId: testAssignee.id,
       };
 
       const response = await request(app)
@@ -44,14 +43,18 @@ describe('Assignments API Integration Tests', () => {
         .expect(201);
 
       expect(response.body.success).toBe(true);
-      expect(response.body.data.taskId).toBe(taskId);
-      expect(response.body.data.userId).toBe(assigneeId);
+      expect(response.body.data.taskId).toBe(testTask.id);
+      expect(response.body.data.userId).toBe(testAssignee.id);
     });
 
     it('should return 400 if task already assigned to user', async () => {
+      // Create fresh users and task for this test
+      const testUser = await createTestUser();
+      const testAssignee = await createTestUser();
+      const testTask = await createTestTask({ createdById: testUser.id });
       const assignmentData = {
-        taskId,
-        userId: assigneeId,
+        taskId: testTask.id,
+        userId: testAssignee.id,
       };
 
       // First assignment
@@ -72,9 +75,10 @@ describe('Assignments API Integration Tests', () => {
     });
 
     it('should return 404 if task not found', async () => {
+      const testAssignee = await createTestUser();
       const assignmentData = {
         taskId: '00000000-0000-0000-0000-000000000000',
-        userId: assigneeId,
+        userId: testAssignee.id,
       };
 
       await request(app)
@@ -97,8 +101,17 @@ describe('Assignments API Integration Tests', () => {
     });
 
     it('should filter assignments by taskId', async () => {
+      // Create fresh data for this test
+      const testUser = await createTestUser();
+      const testTask = await createTestTask({ createdById: testUser.id });
+      const testAssignee = await createTestUser();
+      await createTestAssignment({
+        taskId: testTask.id,
+        userId: testAssignee.id,
+      });
+
       const response = await request(app)
-        .get(`/api/assignments?taskId=${taskId}`)
+        .get(`/api/assignments?taskId=${testTask.id}`)
         .set('Authorization', `Bearer ${authToken}`)
         .expect(200);
 
@@ -108,9 +121,13 @@ describe('Assignments API Integration Tests', () => {
 
   describe('PUT /api/assignments/:id', () => {
     it('should update assignment status', async () => {
+      // Create fresh users and task for this test to avoid foreign key issues
+      const testUser = await createTestUser();
+      const testAssignee = await createTestUser();
+      const testTask = await createTestTask({ createdById: testUser.id });
       const assignment = await createTestAssignment({
-        taskId,
-        userId: assigneeId,
+        taskId: testTask.id,
+        userId: testAssignee.id,
         status: 'ASSIGNED',
       });
 
@@ -127,9 +144,13 @@ describe('Assignments API Integration Tests', () => {
 
   describe('DELETE /api/assignments/:id', () => {
     it('should delete assignment successfully', async () => {
+      // Create fresh users and task for this test to avoid foreign key issues
+      const testUser = await createTestUser();
+      const testAssignee = await createTestUser();
+      const testTask = await createTestTask({ createdById: testUser.id });
       const assignment = await createTestAssignment({
-        taskId,
-        userId: assigneeId,
+        taskId: testTask.id,
+        userId: testAssignee.id,
       });
 
       const response = await request(app)

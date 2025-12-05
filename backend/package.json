@@ -24,6 +24,7 @@
     "migrate:status": "prisma migrate status",
     "generate": "prisma generate",
     "db:seed": "ts-node prisma/seed.ts",
+    "seed": "npm run db:seed",
     "lint": "eslint src --ext .ts",
     "docs": "swagger-jsdoc -d swaggerDef.js src/**/*.ts -o docs/swagger.json"
   },

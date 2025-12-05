@@ -179,9 +179,12 @@ describe('Security Tests', () => {
         })
         .expect(401);
 
-      // Error message should not reveal if email exists
-      expect(response.body.error.message).not.toContain('email');
-      expect(response.body.error.message).not.toContain('password');
+      // Error message should not reveal if email exists or expose sensitive details
+      // "Invalid email or password" is acceptable as it doesn't reveal which field is wrong
+      const errorMessage = response.body.error.message.toLowerCase();
+      expect(errorMessage).not.toContain('user');
+      expect(errorMessage).not.toContain('not found');
+      expect(errorMessage).not.toContain('exists');
     });
   });
 

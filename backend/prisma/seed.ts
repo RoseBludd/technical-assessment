@@ -1,9 +1,14 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('🌱 Seeding database...');
+
+  // Hash passwords
+  const defaultPassword = 'password123';
+  const hashedPassword = await bcrypt.hash(defaultPassword, 10);
 
   // Create admin user
   const admin = await prisma.user.upsert({
@@ -12,7 +17,7 @@ async function main() {
     create: {
       email: 'admin@example.com',
       name: 'Admin User',
-      password: '$2b$10$YourHashedPasswordHere', // Replace with actual hashed password
+      password: hashedPassword,
       role: 'ADMIN',
     },
   });
@@ -24,7 +29,7 @@ async function main() {
     create: {
       email: 'user@example.com',
       name: 'Regular User',
-      password: '$2b$10$YourHashedPasswordHere', // Replace with actual hashed password
+      password: hashedPassword,
       role: 'USER',
     },
   });

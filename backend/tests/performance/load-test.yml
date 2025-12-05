@@ -21,6 +21,7 @@ config:
   defaults:
     headers:
       Content-Type: 'application/json'
+      x-performance-test: 'true'
   plugins:
     expect: {}
   processor: './load-test-processor.js'

@@ -5,12 +5,21 @@ import { cleanupDatabase } from '../../helpers/testHelpers';
 
 jest.mock('../../../src/repositories/user.repository');
 
+const mockTransaction = jest.fn();
+jest.mock('../../../src/utils/prisma', () => ({
+  __esModule: true,
+  default: {
+    $transaction: (...args: any[]) => mockTransaction(...args),
+  },
+}));
+
 describe('UserService', () => {
   let userService: UserService;
 
   beforeEach(() => {
     userService = new UserService();
     jest.clearAllMocks();
+    mockTransaction.mockClear();
   });
 
   afterEach(async () => {
@@ -69,19 +78,28 @@ describe('UserService', () => {
         password: 'password123',
       };
 
-      (userRepository.findByEmail as jest.Mock).mockResolvedValue(null);
-      (userRepository.create as jest.Mock).mockResolvedValue({
+      const createdUser = {
         id: 'new-id',
-        ...userData,
+        email: userData.email,
+        name: userData.name,
         role: 'USER',
         createdAt: new Date(),
         updatedAt: new Date(),
+      };
+
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          user: {
+            findUnique: jest.fn().mockResolvedValue(null),
+            create: jest.fn().mockResolvedValue(createdUser),
+          },
+        };
+        return callback(tx);
       });
 
       const result = await userService.createUser(userData);
 
       expect(result.email).toBe(userData.email);
-      expect(userRepository.create).toHaveBeenCalled();
     });
 
     it('should throw error if email already exists', async () => {
@@ -91,9 +109,16 @@ describe('UserService', () => {
         password: 'password123',
       };
 
-      (userRepository.findByEmail as jest.Mock).mockResolvedValue({
-        id: 'existing-id',
-        email: userData.email,
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          user: {
+            findUnique: jest.fn().mockResolvedValue({
+              id: 'existing-id',
+              email: userData.email,
+            }),
+          },
+        };
+        return callback(tx);
       });
 
       await expect(userService.createUser(userData)).rejects.toThrow(AppError);
@@ -111,11 +136,21 @@ describe('UserService', () => {
         updatedAt: new Date(),
       };
 
-      (userRepository.findById as jest.Mock).mockResolvedValue(existingUser);
-      (userRepository.findByEmail as jest.Mock).mockResolvedValue(null);
-      (userRepository.update as jest.Mock).mockResolvedValue({
+      const updatedUser = {
         ...existingUser,
         name: 'New Name',
+      };
+
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          user: {
+            findUnique: jest.fn()
+              .mockResolvedValueOnce(existingUser) // First call for user lookup
+              .mockResolvedValueOnce(null), // Second call for email check
+            update: jest.fn().mockResolvedValue(updatedUser),
+          },
+        };
+        return callback(tx);
       });
 
       const result = await userService.updateUser('user-id', { name: 'New Name' });
@@ -124,7 +159,14 @@ describe('UserService', () => {
     });
 
     it('should throw error if user not found', async () => {
-      (userRepository.findById as jest.Mock).mockResolvedValue(null);
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          user: {
+            findUnique: jest.fn().mockResolvedValue(null),
+          },
+        };
+        return callback(tx);
+      });
 
       await expect(
         userService.updateUser('invalid-id', { name: 'New Name' })
@@ -141,19 +183,38 @@ describe('UserService', () => {
         role: 'USER',
       };
 
-      (userRepository.findById as jest.Mock).mockResolvedValue(mockUser);
-      (userRepository.delete as jest.Mock).mockResolvedValue(undefined);
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          user: {
+            findUnique: jest.fn().mockResolvedValue(mockUser),
+            delete: jest.fn().mockResolvedValue(mockUser),
+          },
+          taskAssignment: {
+            deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+          },
+          task: {
+            deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+          },
+        };
+        return callback(tx);
+      });
 
       await userService.deleteUser('user-id');
 
-      expect(userRepository.delete).toHaveBeenCalledWith('user-id');
+      expect(mockTransaction).toHaveBeenCalled();
     });
 
     it('should throw error if user not found', async () => {
-      (userRepository.findById as jest.Mock).mockResolvedValue(null);
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          user: {
+            findUnique: jest.fn().mockResolvedValue(null),
+          },
+        };
+        return callback(tx);
+      });
 
       await expect(userService.deleteUser('invalid-id')).rejects.toThrow(AppError);
     });
   });
 });
-

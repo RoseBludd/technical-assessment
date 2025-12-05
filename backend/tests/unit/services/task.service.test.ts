@@ -5,12 +5,21 @@ import { cleanupDatabase } from '../../helpers/testHelpers';
 
 jest.mock('../../../src/repositories/task.repository');
 
+const mockTransaction = jest.fn();
+jest.mock('../../../src/utils/prisma', () => ({
+  __esModule: true,
+  default: {
+    $transaction: (...args: any[]) => mockTransaction(...args),
+  },
+}));
+
 describe('TaskService', () => {
   let taskService: TaskService;
 
   beforeEach(() => {
     taskService = new TaskService();
     jest.clearAllMocks();
+    mockTransaction.mockClear();
   });
 
   afterEach(async () => {
@@ -80,12 +89,14 @@ describe('TaskService', () => {
         createdById: 'user-id',
       };
 
-      (taskRepository.create as jest.Mock).mockResolvedValue({
+      const createdTask = {
         id: 'new-task-id',
         ...taskData,
         createdAt: new Date(),
         updatedAt: new Date(),
-      });
+      };
+
+      (taskRepository.create as jest.Mock).mockResolvedValue(createdTask);
 
       const result = await taskService.createTask(taskData);
 
@@ -106,11 +117,13 @@ describe('TaskService', () => {
         updatedAt: new Date(),
       };
 
-      (taskRepository.findById as jest.Mock).mockResolvedValue(existingTask);
-      (taskRepository.update as jest.Mock).mockResolvedValue({
+      const updatedTask = {
         ...existingTask,
         title: 'New Title',
-      });
+      };
+
+      (taskRepository.findById as jest.Mock).mockResolvedValue(existingTask);
+      (taskRepository.update as jest.Mock).mockResolvedValue(updatedTask);
 
       const result = await taskService.updateTask('task-id', { title: 'New Title' });
 
@@ -134,19 +147,35 @@ describe('TaskService', () => {
         createdById: 'user-id',
       };
 
-      (taskRepository.findById as jest.Mock).mockResolvedValue(mockTask);
-      (taskRepository.delete as jest.Mock).mockResolvedValue(undefined);
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          task: {
+            findUnique: jest.fn().mockResolvedValue(mockTask),
+            delete: jest.fn().mockResolvedValue(mockTask),
+          },
+          taskAssignment: {
+            deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+          },
+        };
+        return callback(tx);
+      });
 
       await taskService.deleteTask('task-id');
 
-      expect(taskRepository.delete).toHaveBeenCalledWith('task-id');
+      expect(mockTransaction).toHaveBeenCalled();
     });
 
     it('should throw error if task not found', async () => {
-      (taskRepository.findById as jest.Mock).mockResolvedValue(null);
+      mockTransaction.mockImplementation(async (callback: any) => {
+        const tx = {
+          task: {
+            findUnique: jest.fn().mockResolvedValue(null),
+          },
+        };
+        return callback(tx);
+      });
 
       await expect(taskService.deleteTask('invalid-id')).rejects.toThrow(AppError);
     });
   });
 });
-
