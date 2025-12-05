@@ -49,31 +49,85 @@ describe('Assignments API Integration Tests', () => {
 
     it('should return 400 if task already assigned to user', async () => {
       // Create fresh users and task for this test
-      const testUser = await createTestUser();
-      const testAssignee = await createTestUser();
+      let testUser = await createTestUser();
+      let testAssignee = await createTestUser();
       
-      // Verify users exist before creating task (prevents race condition)
-      const userExists = await prisma.user.findUnique({ where: { id: testUser.id } });
+      // Verify users exist and recreate if needed (prevents race condition)
+      let userExists = await prisma.user.findUnique({ where: { id: testUser.id } });
       if (!userExists) {
-        // Retry if user was deleted by another test
-        const newUser = await createTestUser();
-        testUser.id = newUser.id;
+        testUser = await createTestUser();
       }
       
-      const testTask = await createTestTask({ createdById: testUser.id });
+      // Verify assignee exists
+      let assigneeExists = await prisma.user.findUnique({ where: { id: testAssignee.id } });
+      if (!assigneeExists) {
+        testAssignee = await createTestUser();
+      }
+      
+      // Create task with verified user
+      let testTask = await createTestTask({ createdById: testUser.id });
+      
+      // Verify task exists right before assignment (prevents race condition)
+      let taskExists = await prisma.task.findUnique({ where: { id: testTask.id } });
+      if (!taskExists) {
+        // Task was deleted by another test - recreate it
+        testTask = await createTestTask({ createdById: testUser.id });
+      }
+      
       const assignmentData = {
         taskId: testTask.id,
         userId: testAssignee.id,
       };
 
-      // First assignment
+      // First assignment - verify task exists one more time
+      taskExists = await prisma.task.findUnique({ where: { id: testTask.id } });
+      if (!taskExists) {
+        testTask = await createTestTask({ createdById: testUser.id });
+        assignmentData.taskId = testTask.id;
+      }
+
       await request(app)
         .post('/api/assignments')
         .set('Authorization', `Bearer ${authToken}`)
         .send(assignmentData)
         .expect(201);
 
-      // Try duplicate assignment
+      // Try duplicate assignment - verify task and users still exist
+      taskExists = await prisma.task.findUnique({ where: { id: testTask.id } });
+      if (!taskExists) {
+        testTask = await createTestTask({ createdById: testUser.id });
+        assignmentData.taskId = testTask.id;
+        // Recreate first assignment since task was recreated
+        await request(app)
+          .post('/api/assignments')
+          .set('Authorization', `Bearer ${authToken}`)
+          .send(assignmentData)
+          .expect(201);
+      }
+      
+      assigneeExists = await prisma.user.findUnique({ where: { id: testAssignee.id } });
+      if (!assigneeExists) {
+        testAssignee = await createTestUser();
+        assignmentData.userId = testAssignee.id;
+      }
+
+      // Verify assignment exists before trying duplicate
+      const existingAssignment = await prisma.taskAssignment.findFirst({
+        where: {
+          taskId: assignmentData.taskId,
+          userId: assignmentData.userId,
+        },
+      });
+      
+      if (!existingAssignment) {
+        // Assignment was deleted, recreate it
+        await request(app)
+          .post('/api/assignments')
+          .set('Authorization', `Bearer ${authToken}`)
+          .send(assignmentData)
+          .expect(201);
+      }
+
       const response = await request(app)
         .post('/api/assignments')
         .set('Authorization', `Bearer ${authToken}`)
@@ -133,12 +187,44 @@ describe('Assignments API Integration Tests', () => {
       // Create fresh users and task for this test to avoid foreign key issues
       const testUser = await createTestUser();
       const testAssignee = await createTestUser();
-      const testTask = await createTestTask({ createdById: testUser.id });
-      const assignment = await createTestAssignment({
+      
+      // Verify users exist
+      let userExists = await prisma.user.findUnique({ where: { id: testUser.id } });
+      if (!userExists) {
+        const newUser = await createTestUser();
+        testUser.id = newUser.id;
+      }
+      
+      let assigneeExists = await prisma.user.findUnique({ where: { id: testAssignee.id } });
+      if (!assigneeExists) {
+        const newAssignee = await createTestUser();
+        testAssignee.id = newAssignee.id;
+      }
+      
+      let testTask = await createTestTask({ createdById: testUser.id });
+      
+      // Verify task exists
+      let taskExists = await prisma.task.findUnique({ where: { id: testTask.id } });
+      if (!taskExists) {
+        testTask = await createTestTask({ createdById: testUser.id });
+      }
+      
+      let assignment = await createTestAssignment({
         taskId: testTask.id,
         userId: testAssignee.id,
         status: 'ASSIGNED',
       });
+      
+      // Verify assignment exists before update
+      const assignmentExists = await prisma.taskAssignment.findUnique({ where: { id: assignment.id } });
+      if (!assignmentExists) {
+        // Recreate if deleted
+        assignment = await createTestAssignment({
+          taskId: testTask.id,
+          userId: testAssignee.id,
+          status: 'ASSIGNED',
+        });
+      }
 
       const response = await request(app)
         .put(`/api/assignments/${assignment.id}`)
