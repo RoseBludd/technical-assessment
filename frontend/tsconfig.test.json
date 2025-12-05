@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "moduleResolution": "node",
+    "jsx": "react",
+    "types": ["jest", "@testing-library/jest-dom", "node"],
+    "resolvePackageJsonExports": false,
+    "resolvePackageJsonImports": false
+  },
+  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "jest.setup.js", "src/types/**/*.d.ts"]
+}
+
