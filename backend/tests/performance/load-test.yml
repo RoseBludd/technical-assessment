@@ -1,0 +1,142 @@
+config:
+  target: 'http://localhost:3000'
+  phases:
+    # Warm-up phase
+    - duration: 30
+      arrivalRate: 2
+      name: "Warm up"
+    # Ramp up phase
+    - duration: 60
+      arrivalRate: 5
+      rampTo: 20
+      name: "Ramp up load"
+    # Sustained load phase
+    - duration: 120
+      arrivalRate: 20
+      name: "Sustained load"
+    # Spike test phase
+    - duration: 30
+      arrivalRate: 50
+      name: "Spike test"
+  defaults:
+    headers:
+      Content-Type: 'application/json'
+      x-performance-test: 'true'
+  plugins:
+    expect: {}
+  processor: './load-test-processor.js'
+
+scenarios:
+  # Health check scenario
+  - name: "Health Check"
+    flow:
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200
+
+  # Authentication scenario
+  - name: "User Registration and Login"
+    weight: 30
+    flow:
+      - post:
+          url: "/api/auth/register"
+          json:
+            email: "loadtest{{ $randomString() }}@example.com"
+            name: "Load Test User"
+            password: "password123"
+          capture:
+            - json: "$.data.token"
+              as: "authToken"
+          expect:
+            - statusCode: 201
+      - think: 1
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "{{ email }}"
+            password: "password123"
+          expect:
+            - statusCode: [200, 401]
+
+  # Task operations scenario
+  - name: "Task CRUD Operations"
+    weight: 40
+    flow:
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "{{ $processEnvironment.TEST_USER_EMAIL }}"
+            password: "{{ $processEnvironment.TEST_USER_PASSWORD }}"
+          capture:
+            - json: "$.data.token"
+              as: "authToken"
+      - get:
+          url: "/api/tasks"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+            - contentType: json
+      - think: 1
+      - post:
+          url: "/api/tasks"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            title: "Load Test Task {{ $randomString() }}"
+            description: "Performance test task"
+            priority: "MEDIUM"
+          expect:
+            - statusCode: 201
+          capture:
+            - json: "$.data.id"
+              as: "taskId"
+      - think: 1
+      - get:
+          url: "/api/tasks/{{ taskId }}"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+      - think: 1
+      - put:
+          url: "/api/tasks/{{ taskId }}"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            status: "IN_PROGRESS"
+          expect:
+            - statusCode: 200
+
+  # Assignment operations scenario
+  - name: "Task Assignment Operations"
+    weight: 20
+    flow:
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "{{ $processEnvironment.TEST_USER_EMAIL }}"
+            password: "{{ $processEnvironment.TEST_USER_PASSWORD }}"
+          capture:
+            - json: "$.data.token"
+              as: "authToken"
+      - get:
+          url: "/api/assignments"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+      - think: 1
+
+  # Concurrent requests scenario
+  - name: "Concurrent Requests"
+    weight: 10
+    flow:
+      - get:
+          url: "/health"
+      - get:
+          url: "/health"
+      - get:
+          url: "/health"
+
