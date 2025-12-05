@@ -1,0 +1,15 @@
+services:
+  postgres:
+    container_name: taskdb
+    image: postgres
+    ports:
+      - 5455:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=taskdb
+      - POSTGRES_USER=developer
+      - POSTGRES_PASSWORD=localdev
+
+volumes:
+  postgres_data:
