@@ -1,0 +1,20 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const userController_1 = require("../controllers/userController");
+const taskController_1 = require("../controllers/taskController");
+const validation_1 = require("../middleware/validation");
+const auth_1 = require("../middleware/auth");
+const router = (0, express_1.Router)();
+const userController = new userController_1.UserController();
+const taskController = new taskController_1.TaskController();
+router.post('/register', validation_1.validateUser, userController.register);
+router.post('/login', validation_1.validateLogin, userController.login);
+router.get('/profile', auth_1.authenticate, userController.getProfile);
+router.put('/profile', auth_1.authenticate, validation_1.validateUpdateProfile, userController.updateProfile);
+router.put('/change-password', auth_1.authenticate, validation_1.validateChangePassword, userController.changePassword);
+router.get('/', auth_1.authenticate, userController.getAllUsers);
+router.get('/:id/tasks', auth_1.authenticate, taskController.getTasksByUserId);
+router.get('/:id', auth_1.authenticate, userController.getUserById);
+exports.default = router;
+//# sourceMappingURL=userRoutes.js.map

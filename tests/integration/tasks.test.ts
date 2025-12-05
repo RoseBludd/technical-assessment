@@ -172,6 +172,61 @@ describe('Task API Integration Tests', () => {
     });
   });
 
+  describe('POST /api/tasks/:id/unassign', () => {
+    it('should unassign task from user', async () => {
+      const response = await request(app)
+        .post(`/api/tasks/${taskId}/unassign`)
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          userId: userId,
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.message).toBe('Task unassigned successfully');
+    });
+
+    it('should return 404 for non-existent assignment', async () => {
+      const response = await request(app)
+        .post(`/api/tasks/${taskId}/unassign`)
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          userId: 999999,
+        });
+
+      expect(response.status).toBe(404);
+    });
+  });
+
+  describe('GET /api/users/:id/tasks', () => {
+    beforeAll(async () => {
+      // Create a task to ensure user has tasks
+      await request(app)
+        .post('/api/tasks')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          title: 'User Tasks Test',
+          description: 'Testing user tasks endpoint',
+        });
+    });
+
+    it('should get all tasks for a user', async () => {
+      const response = await request(app)
+        .get(`/api/users/${userId}/tasks`)
+        .set('Authorization', `Bearer ${authToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(Array.isArray(response.body.data)).toBe(true);
+    });
+
+    it('should return 401 without auth', async () => {
+      const response = await request(app).get(`/api/users/${userId}/tasks`);
+
+      expect(response.status).toBe(401);
+    });
+  });
+
   describe('DELETE /api/tasks/:id', () => {
     it('should delete a task', async () => {
       const response = await request(app)

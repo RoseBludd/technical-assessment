@@ -38,7 +38,7 @@ export const swaggerDocument: any = {
         properties: {
           id: { type: 'integer', example: 1 },
           email: { type: 'string', format: 'email', example: 'user@example.com' },
-          full_name: { type: 'string', example: 'John Doe' },
+          full_name: { type: 'string', example: 'John Rey' },
           created_at: { type: 'string', format: 'date-time' },
         },
       },
@@ -100,7 +100,7 @@ export const swaggerDocument: any = {
                   full_name: {
                     type: 'string',
                     minLength: 2,
-                    example: 'John Doe',
+                    example: 'John Rey',
                   },
                 },
               },

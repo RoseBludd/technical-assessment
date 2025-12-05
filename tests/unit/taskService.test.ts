@@ -199,4 +199,73 @@ describe('TaskService', () => {
       await expect(taskService.assignTask(999, 2, 1)).rejects.toThrow(AppError);
     });
   });
+
+  describe('unassignTask', () => {
+    it('should unassign task successfully', async () => {
+      const mockClient = {
+        query: jest.fn()
+          .mockResolvedValueOnce('BEGIN')
+          .mockResolvedValueOnce({ rows: [{ id: 1 }] }) // Task exists
+          .mockResolvedValueOnce({ rows: [{ id: 1 }] }) // Assignment deleted
+          .mockResolvedValueOnce('COMMIT'),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await taskService.unassignTask(1, 2, 1);
+
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+
+    it('should throw error if assignment not found', async () => {
+      const mockClient = {
+        query: jest.fn()
+          .mockResolvedValueOnce('BEGIN')
+          .mockResolvedValueOnce({ rows: [{ id: 1 }] }) // Task exists
+          .mockResolvedValueOnce({ rows: [] }) // Assignment not found
+          .mockResolvedValueOnce('ROLLBACK'),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      await expect(taskService.unassignTask(1, 999, 1)).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('getTasksByUserId', () => {
+    it('should return all tasks for a user', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({
+          rows: [
+            { id: 1, title: 'Task 1', created_by: 1 },
+            { id: 2, title: 'Task 2', created_by: 2 },
+          ],
+        }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      const result = await taskService.getTasksByUserId(1);
+
+      expect(result).toHaveLength(2);
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+
+    it('should return empty array if user has no tasks', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({ rows: [] }),
+        release: jest.fn(),
+      };
+
+      (pool.connect as jest.Mock).mockResolvedValue(mockClient);
+
+      const result = await taskService.getTasksByUserId(999);
+
+      expect(result).toHaveLength(0);
+      expect(mockClient.release).toHaveBeenCalled();
+    });
+  });
 });
