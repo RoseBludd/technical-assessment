@@ -6,9 +6,11 @@ const runMigrations = async () => {
     console.log('Running migrations...');
     await up();
     console.log('Migrations completed successfully');
+    await pool.end();
     process.exit(0);
   } catch (error) {
     console.error('Migration failed:', error);
+    await pool.end();
     process.exit(1);
   }
 };
